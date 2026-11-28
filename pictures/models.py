@@ -29,6 +29,7 @@ class Author(models.Model):
     name = models.CharField(max_length=1000, blank=True, default="")
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.ACTIVE)
     source_type = models.CharField(max_length=20, choices=SourceType.choices, default=SourceType.MODEL)
+    page = models.URLField(max_length=500)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -38,6 +39,11 @@ class Author(models.Model):
 
     def __str__(self):
         return self.handle
+
+    def save(self, *args, **kwargs):
+        if not self.page:
+            self.page = f"https://example.com/{self.handle}"
+        super().save(*args, **kwargs)
 
 
 class Collection(models.Model):
