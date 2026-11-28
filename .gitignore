@@ -28,3 +28,6 @@ data/
 *.pyc
 *.db
 *.pid
+
+# legacy recovery
+pictures/management/commands/import_legacy_data.py
