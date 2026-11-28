@@ -1,6 +1,5 @@
 from urllib.parse import urlencode
 
-from django.conf import settings
 from django.contrib import admin
 from django.db.models import Count, Max
 from django.urls import reverse
@@ -57,13 +56,8 @@ class AuthorAdmin(ModelAdmin):
     list_filter = ("source_type", "status", ReviewStatusFilter, LatestCollectionFilter, UpdatedAtFilter)
     list_per_page = 20
     search_fields = ("handle",)
-    readonly_fields = ("link", "created_at", "updated_at")
+    readonly_fields = ("page", "created_at", "updated_at")
     exclude = ("handle",)
-
-    def link(self, obj: Author = None, *args, **kwargs):
-        return format_html(
-            '<a href="{}" target="_blank"/>{}</a>', f"{settings.PLATFORM_BASE_URL}/{obj.handle}", obj.name
-        )
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)

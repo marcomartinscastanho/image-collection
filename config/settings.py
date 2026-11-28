@@ -141,5 +141,3 @@ MAILERS = {
         "BACKEND": "django.core.mail.backends.console.EmailBackend",
     },
 }
-
-PLATFORM_BASE_URL = os.environ["PLATFORM_BASE_URL"]
