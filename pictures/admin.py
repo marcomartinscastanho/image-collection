@@ -114,6 +114,7 @@ class CollectionPictureInline(PicturePreviewMixin, StackedInline):
         "clipping_score",
         "noise",
         "noise_score",
+        "tags",
     )
 
     def has_add_permission(self, request, obj=None):
