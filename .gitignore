@@ -8,6 +8,8 @@ env/
 
 # Django stuff:
 *.log
+staticfiles/
+
 
 # pyenv
 .python-version
