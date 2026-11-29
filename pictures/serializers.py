@@ -1,9 +1,8 @@
-from django.core.files.base import ContentFile
 from django.db import transaction
 from rest_framework import serializers
 
 from pictures.models import Author, Collection, Picture
-from pictures.utils import fetch_image
+from pictures.tasks import create_picture
 
 
 class AuthorSerializer(serializers.ModelSerializer):
@@ -36,24 +35,17 @@ class CollectionSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         author_data = validated_data.pop("author")
         pictures_data = validated_data.pop("pictures")
-        # Fetch images before opening the database transaction.
-        processed_pictures_data = []
-        for position, picture_data in enumerate(pictures_data, 1):
-            thumbnail = fetch_image(picture_data["thumbnail"])
-            original = fetch_image(picture_data["original"])
-            processed_pictures_data.append({"position": position, "thumbnail": thumbnail, "original": original})
         with transaction.atomic():
             author, _ = Author.objects.get_or_create(
                 handle=author_data["handle"],
                 defaults={"name": author_data.get("name", ""), "page": author_data["page"]},
             )
             collection = Collection.objects.create(author=author, **validated_data)
-            for picture_data in processed_pictures_data:
-                picture = Picture(collection=collection, position=picture_data["position"])
-                for field in ("thumbnail", "original"):
-                    filename, content = picture_data[field]
-                    if isinstance(content, (bytes, bytearray, memoryview)):
-                        content = ContentFile(bytes(content), name=filename)
-                    getattr(picture, field).save(filename, content, save=False)
-                picture.save()
+        for position, picture_data in enumerate(pictures_data, 1):
+            create_picture.delay(
+                collection_id=collection.pk,
+                position=position,
+                thumbnail_url=picture_data["thumbnail"],
+                original_url=picture_data["original"],
+            )
         return collection
