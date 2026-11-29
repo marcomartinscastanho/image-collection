@@ -48,6 +48,7 @@ docker compose exec web python manage.py createsuperuser
 
 ## TODO
 
+- async image fetching
 - tests
 - branch management
 - CI/CD
