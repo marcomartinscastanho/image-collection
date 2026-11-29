@@ -1,8 +1,10 @@
+from functools import partial
+
 from django.db import transaction
 from rest_framework import serializers
 
 from pictures.models import Author, Collection, Picture
-from pictures.tasks import create_picture
+from pictures.tasks import create_image_fetching_tasks
 
 
 class AuthorSerializer(serializers.ModelSerializer):
@@ -41,11 +43,7 @@ class CollectionSerializer(serializers.ModelSerializer):
                 defaults={"name": author_data.get("name", ""), "page": author_data["page"]},
             )
             collection = Collection.objects.create(author=author, **validated_data)
-        for position, picture_data in enumerate(pictures_data, 1):
-            create_picture.delay(
-                collection_id=collection.pk,
-                position=position,
-                thumbnail_url=picture_data["thumbnail"],
-                original_url=picture_data["original"],
+            transaction.on_commit(
+                partial(create_image_fetching_tasks, collection_id=collection.pk, pictures_data=pictures_data)
             )
         return collection
