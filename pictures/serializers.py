@@ -26,7 +26,6 @@ class PictureSerializer(serializers.ModelSerializer):
 
 
 class CollectionSerializer(serializers.ModelSerializer):
-    id = serializers.IntegerField()
     author = AuthorSerializer()
     pictures = PictureSerializer(many=True)
 

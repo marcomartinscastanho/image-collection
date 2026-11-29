@@ -21,11 +21,17 @@ from django.contrib import admin
 from django.urls import include, path
 from rest_framework_simplejwt import views as jwt_views
 
-urlpatterns = [
-    path("admin/", admin.site.urls),
-    path("api/token/", jwt_views.TokenObtainPairView.as_view(), name="token_obtain_pair"),
-    path("api/token/refresh/", jwt_views.TokenRefreshView.as_view(), name="token_refresh"),
+rest_api_urls = [
+    # /api/
+    path("login/", jwt_views.TokenObtainPairView.as_view(), name="token_obtain_pair"),
+    path("login/refresh/", jwt_views.TokenRefreshView.as_view(), name="token_refresh"),
     path("pictures/", include("pictures.urls")),
 ]
+
+urlpatterns = [
+    path("admin/", admin.site.urls),
+    path("api/", include(rest_api_urls)),
+]
+
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
