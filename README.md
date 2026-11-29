@@ -2,19 +2,19 @@
 
 Image collection and organization application built with Django and Django REST Framework. The application provides a structured way to store pictures, organize them into collections, and apply descriptive tags and contextual metadata.
 
-## Useful commands
-
-### Build image
+## Install
 
 ```sh
 docker compose build
 ```
 
-### Start application
+## Start
 
 ```sh
 docker compose up -d
 ```
+
+## Other useful commands
 
 ### Stop application
 
@@ -45,3 +45,9 @@ docker compose exec web python manage.py migrate
 ```sh
 docker compose exec web python manage.py createsuperuser
 ```
+
+## TODO
+
+- tests
+- branch management
+- CI/CD
