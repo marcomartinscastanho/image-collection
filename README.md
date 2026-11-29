@@ -48,8 +48,8 @@ docker compose exec web python manage.py createsuperuser
 
 ## TODOs
 
-- migrate to PostgreSQL DB
 - tests
 - CI/CD
 - on image save -> celery task to evaluate its quality
 - other necessary endpoints
+- migrate to PostgreSQL DB

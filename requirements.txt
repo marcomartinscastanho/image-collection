@@ -7,6 +7,8 @@ djangorestframework-simplejwt==5.5.1
 djangorestframework==3.18.3
 drf-spectacular==0.30.0
 imagehash==4.3.2
+pytest-django[django]
+pytest==9.2.0
 python-dotenv==1.2.4
 requests==2.34.2
 sqlparse==0.6.1
