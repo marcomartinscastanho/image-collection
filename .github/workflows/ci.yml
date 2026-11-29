@@ -20,7 +20,7 @@ jobs:
 
         env:
             DJANGO_SETTINGS_MODULE: config.settings
-            SECRET_KEY: ci-only-secret-key
+            DJANGO_SECRET_KEY: ci-only-secret-key
             DEBUG: "False"
             DATABASE_PATH: /tmp/test.sqlite3
             MEDIA_ROOT: /tmp/media
