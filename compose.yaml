@@ -12,3 +12,26 @@ services:
     environment:
       - DATABASE_PATH=/app/data/db.sqlite3
       - MEDIA_ROOT=/app/data/media
+    depends_on:
+      - redis
+
+  celery-worker:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+    environment:
+      - DATABASE_PATH=/app/data/db.sqlite3
+      - MEDIA_ROOT=/app/data/media
+    command: celery -A config worker --loglevel=info
+    depends_on:
+      - redis
+
+  redis:
+    image: redis:7-alpine
+    restart: always
+    ports:
+      - "6379:6379"

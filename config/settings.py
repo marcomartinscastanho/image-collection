@@ -160,7 +160,7 @@ SIMPLE_JWT = {
     "REFRESH_TOKEN_LIFETIME": timedelta(days=30),
 }
 
-
+# Swagger
 SPECTACULAR_SETTINGS = {
     "TITLE": "Image Collection API",
     "DESCRIPTION": "Image collection and organization application built with Django and Django REST Framework",
@@ -168,3 +168,10 @@ SPECTACULAR_SETTINGS = {
     "SERVE_INCLUDE_SCHEMA": False,
     # OTHER SETTINGS
 }
+
+# Celery
+REDIS_HOST = os.environ.get("REDIS_HOST", "redis")
+REDIS_URL = f"redis://{REDIS_HOST}:6379/"
+CELERY_BROKER_URL = REDIS_URL
+CELERY_TASK_SERIALIZER = "json"
+CELERY_RESULT_SERIALIZER = "json"
