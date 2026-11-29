@@ -46,9 +46,9 @@ docker compose exec web python manage.py migrate
 docker compose exec web python manage.py createsuperuser
 ```
 
-## TODO
+## TODOs
 
 - async image fetching
+- migrate to PostgreSQL DB
 - tests
-- branch management
 - CI/CD
