@@ -29,5 +29,9 @@ data/
 *.db
 *.pid
 
+# pytest
+.coverage
+
+
 # legacy recovery
 pictures/management/commands/import_legacy_data.py

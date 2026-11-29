@@ -1,0 +1,17 @@
+[run]
+omit =
+    */__init__.py
+    */migrations/*
+    */templates/*
+    */tests/*
+    .venv/*
+    */manage.py
+    */admin.py
+    */apps.py
+    */management/commands/*
+    */mixins.py
+    config/*
+
+[report]
+show_missing = True
+skip_covered = True
