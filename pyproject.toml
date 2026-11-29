@@ -1,2 +1,10 @@
 [tool.ruff.lint.per-file-ignores]
 "**/migrations/*.py" = ["RUF012"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"

@@ -14,6 +14,7 @@ def calculate_phash(file: File):
     import imagehash
     from PIL import Image
 
+    file.seek(0)
     image = Image.open(file)
     return str(imagehash.phash(image))
 
