@@ -1,4 +1,4 @@
-from functools import partial
+from typing import ClassVar
 
 from django.db import transaction
 from rest_framework import serializers
@@ -8,13 +8,10 @@ from pictures.tasks import create_image_fetching_tasks
 
 
 class AuthorSerializer(serializers.ModelSerializer):
-    handle = serializers.CharField(max_length=100)
-    name = serializers.CharField(max_length=1000, required=False, allow_blank=True, default="")
-    page = serializers.URLField(max_length=500)
-
     class Meta:
         model = Author
         fields = ("handle", "name", "status", "source_type", "page")
+        read_only_fields = ("status", "source_type")
 
 
 class PictureSerializer(serializers.ModelSerializer):
@@ -24,10 +21,19 @@ class PictureSerializer(serializers.ModelSerializer):
     class Meta:
         model = Picture
         fields = ("id", "position", "thumbnail", "original")
+        read_only_fields = ("id",)
+
+
+class CollectionAuthorSerializer(AuthorSerializer):
+    class Meta(AuthorSerializer.Meta):
+        extra_kwargs: ClassVar = {
+            **getattr(AuthorSerializer.Meta, "extra_kwargs", {}),
+            "handle": {"validators": []},
+        }
 
 
 class CollectionSerializer(serializers.ModelSerializer):
-    author = AuthorSerializer()
+    author = CollectionAuthorSerializer()
     pictures = PictureSerializer(many=True)
 
     class Meta:
@@ -43,7 +49,5 @@ class CollectionSerializer(serializers.ModelSerializer):
                 defaults={"name": author_data.get("name", ""), "page": author_data["page"]},
             )
             collection = Collection.objects.create(author=author, **validated_data)
-            transaction.on_commit(
-                partial(create_image_fetching_tasks, collection_id=collection.pk, pictures_data=pictures_data)
-            )
+            transaction.on_commit(lambda: create_image_fetching_tasks(collection.pk, pictures_data))
         return collection

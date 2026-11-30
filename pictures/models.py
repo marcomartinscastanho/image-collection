@@ -43,6 +43,7 @@ class Author(models.Model):
     def save(self, *args, **kwargs):
         if not self.page:
             self.page = f"https://example.com/{self.handle}"
+        self.full_clean()
         super().save(*args, **kwargs)
 
 
@@ -88,7 +89,10 @@ class Picture(models.Model):
     noise_score = models.PositiveSmallIntegerField(null=True)
 
     class Meta:
-        ordering = ("collection", "position")
+        ordering = ("collection_id", "position", "pk")
+        constraints = (
+            models.UniqueConstraint(fields=("collection", "position"), name="picture_collection_position_unique"),
+        )
 
     def __str__(self):
         return f"Picture #{self.pk}"
