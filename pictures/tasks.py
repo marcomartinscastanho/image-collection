@@ -12,7 +12,7 @@ from pictures.utils import fetch_image
     retry_jitter=True,
     max_retries=5,
 )
-def create_picture(collection_id: str, position: int, thumbnail_url: str, original_url: str) -> int:
+def create_picture_task(collection_id: str, position: int, thumbnail_url: str, original_url: str) -> int:
     thumbnail_name, thumbnail_content = fetch_image(thumbnail_url)
     original_name, original_content = fetch_image(original_url)
     thumbnail = ContentFile(thumbnail_content, name=thumbnail_name)

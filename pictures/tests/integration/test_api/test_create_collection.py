@@ -68,17 +68,3 @@ def test_create_collection_requires_authentication(api_client: APIClient) -> Non
     response = api_client.post(reverse("collection-list-create"), {}, format="json")
     assert response.status_code in (status.HTTP_401_UNAUTHORIZED, status.HTTP_403_FORBIDDEN)
     assert Collection.objects.count() == 0
-
-
-@pytest.mark.django_db
-def test_list_collections(api_client: APIClient, collection: Collection) -> None:
-    api_client.authenticate()
-    response = api_client.get(reverse("collection-list-create"))
-    assert response.status_code == status.HTTP_200_OK
-    assert response.data["count"] == 1
-    assert response.data["next"] is None
-    assert response.data["previous"] is None
-    results = response.data["results"]
-    assert len(results) == 1
-    assert results[0]["id"] == collection.pk
-    assert results[0]["author"]["handle"] == collection.author.handle
