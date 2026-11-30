@@ -75,18 +75,9 @@ class Picture(models.Model):
     thumbnail = models.ImageField(upload_to=thumbnail_path, null=True)
     original = models.ImageField(upload_to=original_image_path, null=True)
     tags = models.ManyToManyField(Tag, related_name="pictures", blank=True)
-    # image hashes
+    # Image hashes
     sha256 = models.CharField(max_length=64, db_index=True, unique=True, null=True)
     phash = models.CharField(max_length=16, db_index=True, null=True)
-    # quality metrics: scores are 0-100
-    resolution_score = models.PositiveSmallIntegerField(null=True)
-    sharpness = models.FloatField(null=True)
-    sharpness_score = models.PositiveSmallIntegerField(null=True)
-    shadow_percentage = models.FloatField(null=True)
-    highlight_percentage = models.FloatField(null=True)
-    clipping_score = models.PositiveSmallIntegerField(null=True)
-    noise = models.FloatField(null=True)
-    noise_score = models.PositiveSmallIntegerField(null=True)
 
     class Meta:
         ordering = ("collection_id", "position", "pk")

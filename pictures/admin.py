@@ -131,31 +131,10 @@ class CollectionAdmin(ModelAdmin):
 @admin.register(Picture)
 class PictureAdmin(PicturePreviewMixin, ModelAdmin):
     list_per_page = 20
-    list_display = (
-        "id",
-        "collection_author",
-        "resolution_score",
-        "sharpness_score",
-        "clipping_score",
-        "noise_score",
-        "collection_published_at",
-    )
+    list_display = ("id", "collection_author", "collection_published_at")
     list_filter = (HasImageFilter, "collection__author", "tags")
     search_fields = ("id",)
-    readonly_fields = (
-        "collection",
-        "position",
-        "sha256",
-        "phash",
-        "resolution_score",
-        "sharpness",
-        "sharpness_score",
-        "shadow_percentage",
-        "highlight_percentage",
-        "clipping_score",
-        "noise",
-        "noise_score",
-    )
+    readonly_fields = ("collection", "position", "sha256", "phash")
 
     @admin.display(description="author")
     def collection_author(self, obj: Picture):
