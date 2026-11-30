@@ -48,7 +48,8 @@ docker compose exec web python manage.py createsuperuser
 
 ## TODOs
 
-- on image save -> celery task to evaluate its quality
+- slideshow
+- dashboard for image quality
 - other necessary endpoints
   - endpoint to add a Tag to a picture
   - endpoint to return a picture (with tags)

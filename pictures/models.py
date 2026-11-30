@@ -1,3 +1,4 @@
+from django.core.validators import MaxValueValidator
 from django.db import models
 from django.db.models.functions import Lower
 
@@ -78,6 +79,28 @@ class Picture(models.Model):
     # Image hashes
     sha256 = models.CharField(max_length=64, db_index=True, unique=True, null=True)
     phash = models.CharField(max_length=16, db_index=True, null=True)
+    # Image dimensions
+    width = models.PositiveIntegerField(null=True, blank=True)
+    height = models.PositiveIntegerField(null=True, blank=True)
+    megapixels = models.FloatField(null=True, blank=True)
+    # Resolution
+    resolution_score = models.PositiveSmallIntegerField(null=True, blank=True, validators=[MaxValueValidator(100)])
+    # Sharpness
+    sharpness = models.FloatField(null=True, blank=True)
+    sharpness_score = models.PositiveSmallIntegerField(null=True, blank=True, validators=[MaxValueValidator(100)])
+    # Clipping (percentages from 0 to 100)
+    shadow_percentage = models.FloatField(null=True, blank=True)
+    highlight_percentage = models.FloatField(null=True, blank=True)
+    clipping_score = models.PositiveSmallIntegerField(null=True, blank=True, validators=[MaxValueValidator(100)])
+    # Noise
+    noise = models.FloatField(null=True, blank=True)
+    noise_score = models.PositiveSmallIntegerField(null=True, blank=True, validators=[MaxValueValidator(100)])
+    # Exposure and contrast
+    median_luminance = models.FloatField(null=True, blank=True)
+    luminance_contrast = models.FloatField(null=True, blank=True)
+    # Analysis metadata
+    analysis_version = models.CharField(max_length=20, null=True, blank=True)  # FIXME: not sure
+    analyzed_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ("collection_id", "position", "pk")

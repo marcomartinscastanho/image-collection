@@ -8,10 +8,11 @@ from pictures.tasks import create_picture_task
 @pytest.mark.django_db
 def test_create_picture_task(collection: Collection, mocker: MockerFixture, media_root) -> None:
     mocker.patch(
-        "pictures.tasks.fetch_image",
+        "pictures.utils.fetch_image",
         side_effect=[("thumbnail.jpg", b"thumbnail content"), ("original.jpg", b"original content")],
     )
     mocker.patch.object(Picture, "populate_hashes")
+    mocker.patch("pictures.tasks.analyze_picture_quality_task.delay")
     picture_id = create_picture_task.run(
         collection_id=collection.pk,
         position=1,
