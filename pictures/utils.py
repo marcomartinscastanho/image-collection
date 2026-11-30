@@ -20,14 +20,17 @@ def calculate_phash(file: File):
 
 
 def fetch_image(url: str):
-    import mimetypes
-    import os
+    from mimetypes import guess_extension
+    from pathlib import PurePosixPath
+    from urllib.parse import unquote, urlparse
 
     import requests
 
     response = requests.get(url, timeout=10)
     response.raise_for_status()
-    content_type = response.headers.get("Content-Type")
-    extension = mimetypes.guess_extension(content_type) or ".jpg"  # Default to .jpg if unknown
-    file_name = os.path.splitext(os.path.basename(url))[0] + extension
-    return file_name, response.content
+    content_type = response.headers.get("Content-Type", "").split(";")[0].strip()
+    extension = guess_extension(content_type) if content_type.startswith("image/") else None
+    extension = extension or ".jpg"
+    filename = unquote(PurePosixPath(urlparse(url).path).name)
+    stem = PurePosixPath(filename).stem or "image"
+    return f"{stem}{extension}", response.content

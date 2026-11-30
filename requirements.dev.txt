@@ -1,6 +1,7 @@
 -r requirements.txt
 
 pytest-django[django]
+pytest-factoryboy==2.8.1
 pytest-mock==3.17.0
 pytest-xdist==3.8.0
 pytest==9.2.0
