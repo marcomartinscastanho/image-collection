@@ -4,7 +4,7 @@ from django.db import transaction
 from rest_framework import serializers
 
 from pictures.models import Author, Collection, Picture
-from pictures.tasks import create_image_fetching_tasks
+from pictures.services.image_import import create_image_fetching_tasks
 
 
 class AuthorSerializer(serializers.ModelSerializer):

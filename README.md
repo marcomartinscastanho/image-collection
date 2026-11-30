@@ -50,4 +50,11 @@ docker compose exec web python manage.py createsuperuser
 
 - on image save -> celery task to evaluate its quality
 - other necessary endpoints
+  - endpoint to add a Tag to a picture
+  - endpoint to return a picture (with tags)
+  - logic to determine suggestions for tags for a given picture
+    1. top tag that other pictures in the same collection have
+    2. top tag that other pictures by the same author have
+    3. top tag that other pictures with the same tags have (if this one already has tags)
+    4. top tag that other pictures with some collection detail resemblance to this one (if this collection has detail)
 - migrate to PostgreSQL DB
