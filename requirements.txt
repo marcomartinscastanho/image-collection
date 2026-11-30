@@ -7,6 +7,10 @@ djangorestframework-simplejwt==5.5.1
 djangorestframework==3.18.3
 drf-spectacular==0.30.0
 imagehash==4.3.2
+numpy==2.5.5
+opencv-python-headless==5.1.0.95
+Pillow==13.0.0
 python-dotenv==1.2.4
 requests==2.34.2
+scikit-image==0.26.0
 sqlparse==0.6.1
