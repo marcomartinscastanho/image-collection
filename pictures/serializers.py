@@ -14,6 +14,22 @@ class AuthorSerializer(serializers.ModelSerializer):
         read_only_fields = ("status", "source_type")
 
 
+class RandomPictureAuthorSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Author
+        fields = ("handle", "name")
+
+
+class RandomPictureSerializer(serializers.ModelSerializer):
+    author = RandomPictureAuthorSerializer(source="collection.author")
+    url = serializers.URLField(source="original.url")
+
+    class Meta:
+        model = Picture
+        fields = ("id", "url", "author")
+        read_only_fields = ("id", "url", "author")
+
+
 class PictureSerializer(serializers.ModelSerializer):
     thumbnail = serializers.URLField()
     original = serializers.URLField()

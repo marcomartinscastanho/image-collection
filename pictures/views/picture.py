@@ -1,0 +1,30 @@
+from django.urls import reverse
+from django.views.generic import TemplateView
+from rest_framework.authentication import SessionAuthentication
+from rest_framework.generics import ListAPIView
+from rest_framework.permissions import DjangoModelPermissions, IsAuthenticated
+from unfold.views import UnfoldModelAdminViewMixin
+
+from pictures.models import Picture
+from pictures.serializers import RandomPictureSerializer
+
+
+class PictureSlideshowPageView(UnfoldModelAdminViewMixin, TemplateView):
+    title = "Picture Slideshow"
+    permission_required = ("pictures.view_picture",)
+    template_name = "admin/pictures/slideshow.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        app_label = self.model_admin.model._meta.app_label
+        model_name = self.model_admin.model._meta.model_name
+        admin_namespace = self.model_admin.admin_site.name
+        context["batch_url"] = reverse(f"{admin_namespace}:{app_label}_{model_name}_slideshow_batch")
+        return context
+
+
+class RandomPicturesListView(ListAPIView):
+    queryset = Picture.objects.select_related("collection__author").order_by("?")
+    serializer_class = RandomPictureSerializer
+    authentication_classes = (SessionAuthentication,)
+    permission_classes = (IsAuthenticated, DjangoModelPermissions)

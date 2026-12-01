@@ -12,7 +12,6 @@
   const batchUrl = JSON.parse(document.getElementById("slideshow-batch-url").textContent);
 
   const INTERVAL = 7000;
-  const BATCH_SIZE = 30;
 
   let pictures = [];
   let current = 0;
@@ -35,9 +34,9 @@
           throw new Error("Could not load pictures");
         }
         const data = await response.json();
-        pictures.push(...data.pictures);
-        cursor = data.next_cursor;
-        total = data.total;
+        pictures.push(...data.results);
+        cursor = data.next;
+        total = data.count;
         updateCounter();
         preloadNext();
       } catch (error) {
@@ -81,6 +80,13 @@
     preloadNext();
   }
 
+  function resetTimer() {
+    if (!playing) return;
+
+    clearInterval(timer);
+    timer = setInterval(next, INTERVAL);
+  }
+
   async function next() {
     if (current + 1 >= pictures.length) {
       await loadBatch();
@@ -88,12 +94,14 @@
     if (current + 1 < pictures.length) {
       show(current + 1);
     }
+    resetTimer();
   }
 
   function previous() {
     if (current > 0) {
       show(current - 1);
     }
+    resetTimer();
   }
 
   function pause() {
