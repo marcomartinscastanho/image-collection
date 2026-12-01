@@ -103,7 +103,7 @@ class Picture(models.Model):
     analyzed_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
-        ordering = ("collection_id", "position", "pk")
+        ordering = ("-collection_id", "position", "pk")
         constraints = (
             models.UniqueConstraint(fields=("collection", "position"), name="picture_collection_position_unique"),
         )
