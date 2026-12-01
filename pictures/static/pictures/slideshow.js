@@ -18,33 +18,37 @@
   let current = 0;
   let cursor = null;
   let timer = null;
-  let loading = false;
+  let loadingPromise = null;
   let playing = true;
   let total = 0;
-
   async function loadBatch() {
-    if (loading) return;
-    loading = true;
+    if (loadingPromise) return loadingPromise;
+
+    loadingPromise = (async () => {
+      try {
+        const url = new URL(batchUrl, window.location.origin);
+        if (cursor !== null) {
+          url.searchParams.set("cursor", cursor);
+        }
+        const response = await fetch(url);
+        if (!response.ok) {
+          throw new Error("Could not load pictures");
+        }
+        const data = await response.json();
+        pictures.push(...data.pictures);
+        cursor = data.next_cursor;
+        total = data.total;
+        updateCounter();
+        preloadNext();
+      } catch (error) {
+        console.error(error);
+        empty.textContent = "Could not load pictures. Please refresh.";
+      }
+    })();
     try {
-      const url = new URL(batchUrl, window.location.origin);
-      if (cursor !== null) {
-        url.searchParams.set("cursor", cursor);
-      }
-      const response = await fetch(url);
-      if (!response.ok) {
-        throw new Error("Could not load pictures");
-      }
-      const data = await response.json();
-      pictures.push(...data.pictures);
-      cursor = data.next_cursor;
-      total = data.total;
-      updateCounter();
-      preloadNext();
-    } catch (error) {
-      console.error(error);
-      empty.textContent = "Could not load pictures. Please refresh.";
+      await loadingPromise;
     } finally {
-      loading = false;
+      loadingPromise = null;
     }
   }
 
