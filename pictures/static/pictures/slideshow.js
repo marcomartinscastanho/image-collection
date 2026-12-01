@@ -2,7 +2,7 @@
   const image = document.getElementById("slideshow-image");
   const stage = document.getElementById("slideshow-stage");
   const empty = document.getElementById("slideshow-empty");
-  const counter = document.getElementById("slide-counter");
+  const authorLink = document.getElementById("slide-author");
 
   const previousButton = document.getElementById("previous");
   const nextButton = document.getElementById("next");
@@ -37,7 +37,6 @@
         pictures.push(...data.results);
         cursor = data.next;
         total = data.count;
-        updateCounter();
         preloadNext();
       } catch (error) {
         console.error(error);
@@ -49,10 +48,6 @@
     } finally {
       loadingPromise = null;
     }
-  }
-
-  function updateCounter() {
-    counter.textContent = total ? `${(current % total) + 1} / ${total} pictures` : "No pictures available";
   }
 
   function preloadNext() {
@@ -74,9 +69,10 @@
     current = (index + pictures.length) % pictures.length;
     const picture = pictures[current];
     image.src = picture.url;
+    authorLink.textContent = picture.author.handle;
+    authorLink.href = picture.author.url;
     image.hidden = false;
     empty.hidden = true;
-    updateCounter();
     preloadNext();
   }
 
@@ -178,7 +174,6 @@
     await loadBatch();
     if (!pictures.length) {
       empty.textContent = "No pictures found.";
-      counter.textContent = "0 pictures";
       pause();
       return;
     }
