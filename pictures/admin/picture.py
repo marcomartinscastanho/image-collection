@@ -1,10 +1,49 @@
+import random
+
 from django.contrib import admin
+from django.core.cache import cache
+from django.db.models import QuerySet
+from django.http import HttpRequest, HttpResponseForbidden, JsonResponse
+from django.urls import path, reverse
 from django.utils.html import format_html
+from django.views.generic import TemplateView
 from unfold.admin import ModelAdmin
+from unfold.views import UnfoldModelAdminViewMixin
 
 from pictures.filters import HasImageFilter
 from pictures.models import Picture
 from pictures.tasks import analyze_picture_quality_task
+
+BATCH_SIZE = 30
+CACHE_TIMEOUT = 30 * 60
+
+
+def get_shuffled_picture_ids():
+    """
+    Return a cached, shuffled list of picture IDs.
+    The list is shared between slideshow visitors.
+    """
+    cache_key = "pictures:slideshow:shuffled_ids:v1"
+    picture_ids = cache.get(cache_key)
+    if picture_ids is None:
+        picture_ids = list(Picture.objects.exclude(original="").values_list("pk", flat=True))
+        random.shuffle(picture_ids)
+        cache.set(cache_key, picture_ids, CACHE_TIMEOUT)
+    return picture_ids
+
+
+class PictureSlideshowView(UnfoldModelAdminViewMixin, TemplateView):
+    title = "Picture Slideshow"
+    permission_required = ("pictures.view_picture",)
+    template_name = "admin/pictures/slideshow.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        app_label = self.model_admin.model._meta.app_label
+        model_name = self.model_admin.model._meta.model_name
+        admin_namespace = self.model_admin.admin_site.name
+        context["batch_url"] = reverse(f"{admin_namespace}:{app_label}_{model_name}_slideshow_batch")
+        return context
 
 
 @admin.register(Picture)
@@ -105,6 +144,41 @@ class PictureAdmin(ModelAdmin):
         return format_html('<progress value="{}" max="100"></progress> {}', score, score)
 
     @admin.action(description="Reanalyze selected pictures")
-    def reanalyze_pictures(self, request, queryset):
+    def reanalyze_pictures(self, request: HttpRequest, queryset: QuerySet[Picture]):
         for picture_id in queryset.values_list("pk", flat=True).iterator():
             analyze_picture_quality_task.delay(picture_id)
+
+    def get_urls(self):
+        opts = Picture._meta
+        slideshow_view = self.admin_site.admin_view(PictureSlideshowView.as_view(model_admin=self))
+        batch_view = self.admin_site.admin_view(self.slideshow_batch_view)
+        custom_urls = [
+            path("slideshow/", slideshow_view, name=f"{opts.app_label}_{opts.model_name}_slideshow"),
+            path("slideshow/batch/", batch_view, name=f"{opts.app_label}_{opts.model_name}_slideshow_batch"),
+        ]
+        return custom_urls + super().get_urls()
+
+    def slideshow_batch_view(self, request: HttpRequest):
+        if not request.user.has_perm(f"{Picture._meta.app_label}.view_{Picture._meta.model_name}"):
+            return HttpResponseForbidden()
+        picture_ids = get_shuffled_picture_ids()
+        if not picture_ids:
+            return JsonResponse({"pictures": [], "next_cursor": None, "total": 0})
+        cursor = request.GET.get("cursor")
+        if cursor is None:
+            start = random.randrange(len(picture_ids))
+        else:
+            try:
+                start = int(cursor) % len(picture_ids)
+            except ValueError:
+                return JsonResponse({"error": "Invalid cursor"}, status=400)
+        batch_ids = [picture_ids[(start + i) % len(picture_ids)] for i in range(min(BATCH_SIZE, len(picture_ids)))]
+        found = Picture.objects.filter(pk__in=batch_ids).exclude(original="").in_bulk()
+        pictures = [{"id": pk, "url": found[pk].original.url} for pk in batch_ids if pk in found]
+        return JsonResponse(
+            {
+                "pictures": pictures,
+                "next_cursor": (start + len(batch_ids)) % len(picture_ids),
+                "total": len(picture_ids),
+            }
+        )
