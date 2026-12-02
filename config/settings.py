@@ -180,3 +180,19 @@ REDIS_URL = f"redis://{REDIS_HOST}:6379/"
 CELERY_BROKER_URL = REDIS_URL
 CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
+
+# Unfold
+UNFOLD = {
+    "SITE_TITLE": "Custom suffix in <title> tag",
+    "SITE_HEADER": "Image Collections",
+    "SITE_SUBHEADER": "Admin site",
+    "SITE_VERSION": "0.1.0",
+    "SITE_DROPDOWN": [
+        {
+            "icon": "slideshow",
+            "title": "Slideshow",
+            "link": "/admin/pictures/picture/slideshow/",
+        },
+    ],
+    "SITE_SYMBOL": "gallery_thumbnail",
+}

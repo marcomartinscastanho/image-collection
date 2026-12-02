@@ -48,7 +48,6 @@ docker compose exec web python manage.py createsuperuser
 
 ## TODOs
 
-- make slideshow the site of "view site"
 - show tags on slideshow
 - dashboard for image quality
 - other necessary endpoints
