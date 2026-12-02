@@ -3,6 +3,7 @@
   const stage = document.getElementById("slideshow-stage");
   const empty = document.getElementById("slideshow-empty");
   const authorLink = document.getElementById("slide-author");
+  const hashtagsContainer = document.getElementById("hashtags");
 
   const previousButton = document.getElementById("previous");
   const nextButton = document.getElementById("next");
@@ -58,6 +59,21 @@
     }
   }
 
+  function renderHashtags(tags) {
+    try {
+      hashtagsContainer.replaceChildren();
+      tags.forEach((tag) => {
+        const link = document.createElement("a");
+        link.href = `/admin/pictures/tag/${tag}/change/`;
+        link.textContent = `#${tag}`;
+        link.className = "text-primary-600 hover:underline mr-2";
+        hashtagsContainer.appendChild(link);
+      });
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
   async function show(index) {
     if (index >= pictures.length - 5) {
       loadBatch();
@@ -71,6 +87,7 @@
     image.src = picture.url;
     authorLink.textContent = picture.author.handle;
     authorLink.href = picture.author.url;
+    renderHashtags(picture.tags);
     image.hidden = false;
     empty.hidden = true;
     preloadNext();

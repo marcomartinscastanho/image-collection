@@ -24,7 +24,7 @@ class PictureSlideshowPageView(UnfoldModelAdminViewMixin, TemplateView):  # prag
 
 
 class RandomPicturesListView(ListAPIView):
-    queryset = Picture.objects.select_related("collection__author").order_by("?")
+    queryset = Picture.objects.select_related("collection__author").prefetch_related("tags").order_by("?")
     serializer_class = RandomPictureSerializer
     authentication_classes = (SessionAuthentication,)
     permission_classes = (IsAuthenticated, DjangoModelPermissions)

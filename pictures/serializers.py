@@ -29,11 +29,12 @@ class RandomPictureAuthorSerializer(serializers.ModelSerializer):
 class RandomPictureSerializer(serializers.ModelSerializer):
     author = RandomPictureAuthorSerializer(source="collection.author")
     url = serializers.URLField(source="original.url")
+    tags = serializers.SlugRelatedField(many=True, read_only=True, slug_field="name")
 
     class Meta:
         model = Picture
-        fields = ("id", "url", "author")
-        read_only_fields = ("id", "url", "author")
+        fields = ("id", "url", "author", "tags")
+        read_only_fields = ("id", "url", "author", "tags")
 
 
 class PictureSerializer(serializers.ModelSerializer):
