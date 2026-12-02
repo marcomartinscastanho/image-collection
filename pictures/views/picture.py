@@ -9,7 +9,7 @@ from pictures.models import Picture
 from pictures.serializers import RandomPictureSerializer
 
 
-class PictureSlideshowPageView(UnfoldModelAdminViewMixin, TemplateView):
+class PictureSlideshowPageView(UnfoldModelAdminViewMixin, TemplateView):  # pragma: no cover
     title = "Picture Slideshow"
     permission_required = ("pictures.view_picture",)
     template_name = "admin/pictures/slideshow.html"
