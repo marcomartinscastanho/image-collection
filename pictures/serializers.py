@@ -1,6 +1,7 @@
 from typing import ClassVar
 
 from django.db import transaction
+from django.urls import reverse
 from rest_framework import serializers
 
 from pictures.models import Author, Collection, Picture
@@ -12,6 +13,27 @@ class AuthorSerializer(serializers.ModelSerializer):
         model = Author
         fields = ("handle", "name", "status", "source_type", "page")
         read_only_fields = ("status", "source_type")
+
+
+class RandomPictureAuthorSerializer(serializers.ModelSerializer):
+    url = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Author
+        fields = ("handle", "url")
+
+    def get_url(self, obj: Author):
+        return reverse("admin:pictures_author_change", args=[obj.pk])
+
+
+class RandomPictureSerializer(serializers.ModelSerializer):
+    author = RandomPictureAuthorSerializer(source="collection.author")
+    url = serializers.URLField(source="original.url")
+
+    class Meta:
+        model = Picture
+        fields = ("id", "url", "author")
+        read_only_fields = ("id", "url", "author")
 
 
 class PictureSerializer(serializers.ModelSerializer):

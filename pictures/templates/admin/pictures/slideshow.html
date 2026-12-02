@@ -1,0 +1,34 @@
+{% extends "unfold/layouts/base.html" %}
+{% load static %}
+{% block content %}
+    <div class="slideshow-container">
+        <div class="slideshow-toolbar">
+            <div>
+                <h2 class="text-lg font-semibold">Picture Slideshow</h2>
+                <p class="text-sm">
+                    <a id="slide-author" href="#" class="text-primary-600 hover:underline">Loading...</a>
+                </p>
+            </div>
+            <div class="slideshow-controls">
+                <button type="button" id="previous" class="slideshow-button">← Previous</button>
+                <button type="button" id="play-pause" class="slideshow-button primary">Pause</button>
+                <button type="button" id="next" class="slideshow-button">Next →</button>
+                <button type="button" id="fullscreen" class="slideshow-button">Fullscreen</button>
+            </div>
+        </div>
+        <div id="slideshow-stage" class="slideshow-stage">
+            <img id="slideshow-image"
+                 class="slideshow-image"
+                 alt="Slideshow picture"
+                 hidden>
+            <div id="slideshow-empty" class="slideshow-message">Loading pictures...</div>
+        </div>
+        <p class="slideshow-hint">Keyboard: ← → navigate · Space pause/resume · F fullscreen</p>
+    </div>
+    {{ batch_url|json_script:"slideshow-batch-url" }}
+    <script defer src="{% static 'pictures/slideshow.js' %}"></script>
+{% endblock %}
+{% block extrahead %}
+    {{ block.super }}
+    <link rel="stylesheet" href="{% static 'pictures/slideshow.css' %}">
+{% endblock %}

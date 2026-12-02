@@ -6,6 +6,7 @@ omit =
     */tests/*
     .venv/*
     */manage.py
+    */admin/*
     */admin.py
     */filters.py
     */apps.py

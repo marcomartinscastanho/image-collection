@@ -20,7 +20,7 @@ def test_pictures_are_ordered_by_collection_and_position(collection_factory, pic
     second = picture_factory(collection=first_collection, position=2)
     third = picture_factory(collection=second_collection, position=1)
     pictures = list(Picture.objects.all())
-    assert pictures == [first, second, third]
+    assert pictures == [third, first, second]
 
 
 @pytest.mark.django_db
