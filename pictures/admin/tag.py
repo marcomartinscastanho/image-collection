@@ -16,10 +16,8 @@ class TagPictureInline(TabularInline):
 
     def picture_preview(self, obj):
         picture = obj.picture
-
         if not picture or not picture.original:
             return "-"
-
         return format_html(
             '<a href="{}" target="_blank"><img src="{}" style="max-height:200px; max-width:200px;" /></a>',
             picture.original.url,
