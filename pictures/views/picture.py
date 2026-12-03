@@ -3,8 +3,9 @@ from typing import ClassVar
 from django.urls import reverse
 from django.views.generic import TemplateView
 from rest_framework.authentication import SessionAuthentication
-from rest_framework.generics import ListAPIView
+from rest_framework.generics import ListAPIView, RetrieveAPIView
 from rest_framework.permissions import DjangoModelPermissions, IsAuthenticated
+from rest_framework_simplejwt.authentication import JWTAuthentication
 from unfold.views import UnfoldModelAdminViewMixin
 
 from pictures.models import Picture
@@ -31,3 +32,14 @@ class RandomPicturesListView(ListAPIView):
     authentication_classes = (SessionAuthentication,)
     permission_classes = (IsAuthenticated, DjangoModelPermissions)
     filterset_fields: ClassVar = {"tags__name": ["exact", "iexact"]}
+
+
+class RandomPicturesAPIView(RandomPicturesListView):
+    authentication_classes = (JWTAuthentication,)
+    permission_classes = (IsAuthenticated,)
+
+
+class GetPictureView(RetrieveAPIView):
+    queryset = Picture.objects.select_related("collection__author").prefetch_related("tags")
+    serializer_class = RandomPictureSerializer
+    permission_classes = (IsAuthenticated,)
