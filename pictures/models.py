@@ -10,6 +10,7 @@ class Tag(models.Model):
 
     class Meta:
         constraints = (models.UniqueConstraint(Lower("name"), name="tag_name_ci_unique"),)
+        ordering = ("name",)
 
     def __str__(self):
         return self.name

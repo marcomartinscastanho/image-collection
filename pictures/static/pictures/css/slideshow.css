@@ -107,3 +107,32 @@
     flex-direction: column;
   }
 }
+
+.slideshow-tagging {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+}
+
+.tag-recommendations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.add-tag-form {
+  display: flex;
+  gap: 8px;
+  max-width: 400px;
+}
+
+.add-tag-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px;
+}
+
+.tag-recommendations button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

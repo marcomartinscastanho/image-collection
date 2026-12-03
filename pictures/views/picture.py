@@ -26,6 +26,9 @@ class PictureSlideshowPageView(UnfoldModelAdminViewMixin, TemplateView):  # prag
         model_name = self.model_admin.model._meta.model_name
         admin_namespace = self.model_admin.admin_site.name
         context["batch_url"] = reverse(f"{admin_namespace}:{app_label}_{model_name}_slideshow_batch")
+        context["add_tag_url_prefix"] = reverse(
+            f"{admin_namespace}:{app_label}_{model_name}_add_tag", kwargs={"pk": 0}
+        ).removesuffix("0/tags/")
         return context
 
 
@@ -50,7 +53,8 @@ class GetPictureView(RetrieveAPIView):
 
 class AddPictureTagView(GenericAPIView):
     queryset = Picture.objects.select_related("collection__author").prefetch_related("tags")
-    permission_classes = (IsAuthenticated,)
+    authentication_classes = (SessionAuthentication,)
+    permission_classes = (IsAuthenticated, DjangoModelPermissions)
     serializer_class = AddTagSerializer
 
     def post(self, request, pk):
@@ -60,3 +64,8 @@ class AddPictureTagView(GenericAPIView):
         tag, _ = Tag.objects.get_or_create(name=serializer.validated_data["tag"])
         picture.tags.add(tag)
         return Response({"tag": tag.name, "picture_id": picture.pk}, status=status.HTTP_200_OK)
+
+
+class AddPictureTagAPIView(AddPictureTagView):
+    authentication_classes = (JWTAuthentication,)
+    permission_classes = (IsAuthenticated,)

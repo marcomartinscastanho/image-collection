@@ -4,22 +4,34 @@ from pictures.models import Picture, Tag
 
 
 def get_collection_tag_scores(picture: Picture) -> Counter[str]:
-    return Counter(picture.collection.pictures.exclude(pk=picture.pk).values_list("tags__name", flat=True))
+    count = Counter(
+        picture.collection.pictures.exclude(pk=picture.pk)
+        .exclude(tags__name__isnull=True)
+        .values_list("tags__name", flat=True)
+    )
+    return count
 
 
 def get_author_tag_scores(picture: Picture) -> Counter[str]:
-    return Counter(
+    count = Counter(
         Picture.objects.filter(collection__author=picture.collection.author)
         .exclude(collection=picture.collection)
+        .exclude(tags__name__isnull=True)
         .values_list("tags__name", flat=True)
     )
+    return count
 
 
 def get_shared_tag_scores(picture: Picture) -> Counter[str]:
     existing_tags = picture.tags.values_list("name", flat=True)
     shared_pictures = Picture.objects.filter(tags__name__in=existing_tags).exclude(pk=picture.pk).distinct()
-    recommended_tags = shared_pictures.values_list("tags__name", flat=True).exclude(tags__name__in=existing_tags)
-    return Counter(recommended_tags)
+    recommended_tags = (
+        shared_pictures.values_list("tags__name", flat=True)
+        .exclude(tags__name__in=existing_tags)
+        .exclude(tags__name__isnull=True)
+    )
+    count = Counter(recommended_tags)
+    return count
 
 
 def recommend_tags(picture: Picture, limit: int = 4) -> list[Tag]:

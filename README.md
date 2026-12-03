@@ -49,8 +49,4 @@ docker compose exec web python manage.py createsuperuser
 ## TODOs
 
 - dashboard for image quality
-- other necessary endpoints
-  - endpoint to add a Tag to a picture
-- show tags suggestions on slideshow
-- input to add tags (click on suggestions adds it)
 - migrate to PostgreSQL DB

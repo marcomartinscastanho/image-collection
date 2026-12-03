@@ -39,8 +39,20 @@
             <div id="slideshow-empty" class="slideshow-message">Loading pictures...</div>
         </div>
         <p class="slideshow-hint">Keyboard: ← → navigate · Space pause/resume · F fullscreen</p>
+        <div class="slideshow-tagging">
+            <div id="tag-recommendations" class="tag-recommendations"></div>
+            <form id="add-tag-form" class="add-tag-form">
+                <input type="text"
+                       id="new-tag"
+                       placeholder="Add a tag..."
+                       autocomplete="off"
+                       maxlength="100">
+                <button type="submit" id="add-tag-button" class="slideshow-button">Add tag</button>
+            </form>
+        </div>
     </div>
     {{ batch_url|json_script:"slideshow-batch-url" }}
+    {{ add_tag_url_prefix|json_script:"add-tag-url" }}
     <script defer src="{% static 'pictures/dist/slideshow.js' %}"></script>
 {% endblock %}
 {% block extrahead %}

@@ -16,6 +16,7 @@
     url: string;
     change_url: string;
     tags: string[];
+    recommended_tags: string[];
   }
 
   interface PictureBatch {
@@ -30,6 +31,11 @@
       throw new Error(`Element with id "${id}" not found`);
     }
     return element as T;
+  };
+
+  const getCsrfToken = (): string => {
+    const cookie = document.cookie.split("; ").find((row) => row.startsWith("csrftoken="));
+    return cookie ? decodeURIComponent(cookie.split("=")[1]) : "";
   };
 
   const image = getElement<HTMLImageElement>("slideshow-image");
@@ -51,12 +57,21 @@
   const hashtagsContainer = getElement<HTMLDivElement>("hashtags");
   const params = new URLSearchParams(window.location.search);
   const activeTag = params.get("tag");
+  // tags recommendations
+  const recommendationsContainer = getElement<HTMLDivElement>("tag-recommendations");
+  const addTagForm = getElement<HTMLFormElement>("add-tag-form");
+  const addTagInput = getElement<HTMLInputElement>("new-tag");
+  const addTagButton = getElement<HTMLButtonElement>("add-tag-button");
+  // add tags
+  const addTagUrlPrefixElement = getElement<HTMLScriptElement>("add-tag-url");
+  const addTagUrlPrefix: string = JSON.parse(addTagUrlPrefixElement.textContent);
   // batch fetching
   const slideshowBatchUrlElement = getElement<HTMLScriptElement>("slideshow-batch-url");
   let batchUrl: string = JSON.parse(slideshowBatchUrlElement.textContent);
   const INTERVAL = 7500;
 
   let pictures: Picture[] = [];
+  let tagRecommendations: string[] = [];
   let current = 0;
   let timer: number | undefined;
   let loadingPromise: Promise<void> | null = null;
@@ -111,6 +126,36 @@
     }
   };
 
+  const addTagToPicture = async (picture: Picture, tag: string): Promise<boolean> => {
+    try {
+      const url = new URL(`${picture.id}/tags/`, new URL(addTagUrlPrefix, window.location.origin));
+      const response = await fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRFToken": getCsrfToken(),
+        },
+        body: JSON.stringify({ tag }),
+      });
+      if (!response.ok) {
+        throw new Error(`Could not add tag "${tag}"`);
+      }
+      // Update the local picture so the UI reflects the change.
+      if (!picture.tags.some((existing) => existing.toLowerCase() === tag.toLowerCase())) {
+        picture.tags.push(tag);
+      }
+      // Refresh the hashtags if this is still the displayed picture.
+      if (pictures[current] === picture) {
+        renderHashtags(picture.tags);
+        renderTagRecommendations(picture);
+      }
+      return true;
+    } catch (error) {
+      console.error(error);
+      return false;
+    }
+  };
+
   const renderHashtags = (tags: string[]): void => {
     try {
       hashtagsContainer.replaceChildren();
@@ -126,6 +171,28 @@
     } catch (error) {
       console.error(error);
     }
+  };
+
+  const renderTagRecommendations = (picture: Picture): void => {
+    recommendationsContainer.replaceChildren();
+    tagRecommendations.forEach((tag) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = `+ ${tag}`;
+      button.className = "slideshow-button";
+      // Don't offer tags the picture already has.
+      if (picture.tags.some((existing) => existing.toLowerCase() === tag.toLowerCase())) {
+        button.disabled = true;
+      }
+      button.addEventListener("click", async () => {
+        button.disabled = true;
+        const success = await addTagToPicture(picture, tag);
+        if (!success) {
+          button.disabled = false;
+        }
+      });
+      recommendationsContainer.appendChild(button);
+    });
   };
 
   const show = async (index: number): Promise<void> => {
@@ -145,9 +212,12 @@
     collectionCrumb.href = picture.collection.change_url;
     pictureCrumb.textContent = "Picture " + picture.id;
     pictureCrumb.href = picture.change_url;
+    tagRecommendations = picture.recommended_tags;
     renderHashtags(picture.tags);
+    renderTagRecommendations(picture);
     image.hidden = false;
     empty.hidden = true;
+    addTagInput.value = "";
     preloadNext();
   };
 
@@ -209,7 +279,25 @@
   nextButton.addEventListener("click", next);
   playButton.addEventListener("click", togglePlay);
   fullscreenButton.addEventListener("click", toggleFullscreen);
-
+  addTagForm.addEventListener("submit", async (event: SubmitEvent) => {
+    event.preventDefault();
+    const tag = addTagInput.value.trim();
+    if (!tag || !pictures[current]) {
+      return;
+    }
+    addTagInput.disabled = true;
+    addTagButton.disabled = true;
+    try {
+      const success = await addTagToPicture(pictures[current], tag);
+      if (success) {
+        addTagInput.value = "";
+      }
+    } finally {
+      addTagInput.disabled = false;
+      addTagButton.disabled = false;
+      addTagInput.focus();
+    }
+  });
   document.addEventListener("keydown", (event: KeyboardEvent) => {
     if (event.target instanceof Element && event.target.matches("input, textarea, select")) {
       return;

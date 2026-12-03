@@ -55,7 +55,7 @@ class RandomPictureSerializer(serializers.ModelSerializer):
         return reverse("admin:pictures_picture_change", args=[obj.pk])
 
     def get_recommended_tags(self, obj: Picture) -> list[str]:
-        return [tag.name for tag in recommend_tags(obj, limit=4)]
+        return [tag.name for tag in recommend_tags(obj, limit=7)]
 
 
 class PictureSerializer(serializers.ModelSerializer):
