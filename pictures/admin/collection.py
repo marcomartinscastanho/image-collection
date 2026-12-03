@@ -9,6 +9,7 @@ class CollectionPictureInline(StackedInline):
     extra = 0
     fields = ("original",)
     readonly_fields = ("original",)
+    show_change_link = True
 
     def has_add_permission(self, request, obj=None):
         return False

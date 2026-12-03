@@ -6,6 +6,7 @@ from rest_framework import serializers
 
 from pictures.models import Author, Collection, Picture
 from pictures.services.image_import import create_image_fetching_tasks
+from pictures.services.tag_recommendation import recommend_tags
 
 
 class AuthorSerializer(serializers.ModelSerializer):
@@ -43,14 +44,18 @@ class RandomPictureSerializer(serializers.ModelSerializer):
     url = serializers.URLField(source="original.url")
     tags = serializers.SlugRelatedField(many=True, read_only=True, slug_field="name")
     change_url = serializers.SerializerMethodField()
+    recommended_tags = serializers.SerializerMethodField()
 
     class Meta:
         model = Picture
-        fields = ("id", "url", "author", "collection", "tags", "change_url")
-        read_only_fields = ("id", "url", "author", "collection", "tags", "change_url")
+        fields = ("id", "url", "author", "collection", "tags", "change_url", "recommended_tags")
+        read_only_fields = ("id", "url", "author", "collection", "tags", "change_url", "recommended_tags")
 
     def get_change_url(self, obj: Picture):
         return reverse("admin:pictures_picture_change", args=[obj.pk])
+
+    def get_recommended_tags(self, obj: Picture) -> list[str]:
+        return [tag.name for tag in recommend_tags(obj, limit=4)]
 
 
 class PictureSerializer(serializers.ModelSerializer):

@@ -62,7 +62,7 @@ class Collection(models.Model):
         ordering = ("-published_at",)
 
     def __str__(self):
-        return self.source
+        return f"Collection #{self.pk}"
 
 
 def thumbnail_path(instance: "Picture", filename: str):
