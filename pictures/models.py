@@ -6,7 +6,10 @@ from pictures.validators import HashtagValidator
 
 
 class Tag(models.Model):
-    name = models.CharField(max_length=100, unique=True, validators=[HashtagValidator])
+    name = models.CharField(max_length=100, primary_key=True, validators=[HashtagValidator])
+
+    class Meta:
+        constraints = (models.UniqueConstraint(Lower("name"), name="tag_name_ci_unique"),)
 
     def __str__(self):
         return self.name

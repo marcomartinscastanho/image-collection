@@ -2,7 +2,13 @@
   const image = document.getElementById("slideshow-image");
   const stage = document.getElementById("slideshow-stage");
   const empty = document.getElementById("slideshow-empty");
-  const authorLink = document.getElementById("slide-author");
+  const authorCrumb = document.getElementById("author-crumb");
+  const activeTagCrumbContainer = document.getElementById("active-tag-crumb-container");
+  const activeTagCrumb = document.getElementById("active-tag-crumb");
+  const clearTag = document.getElementById("clear-tag");
+  const collectionCrumb = document.getElementById("collection-crumb");
+  const pictureCrumb = document.getElementById("picture-crumb");
+  const hashtagsContainer = document.getElementById("hashtags");
 
   const previousButton = document.getElementById("previous");
   const nextButton = document.getElementById("next");
@@ -10,6 +16,8 @@
   const fullscreenButton = document.getElementById("fullscreen");
 
   const batchUrl = JSON.parse(document.getElementById("slideshow-batch-url").textContent);
+  const params = new URLSearchParams(window.location.search);
+  const activeTag = params.get("tag");
 
   const INTERVAL = 7000;
 
@@ -20,12 +28,24 @@
   let loadingPromise = null;
   let playing = true;
   let total = 0;
+
+  if (activeTag) {
+    clearTag.href = window.location.pathname;
+    activeTagCrumb.textContent = activeTag;
+    activeTagCrumbContainer.hidden = false;
+  } else {
+    activeTagCrumbContainer.hidden = true;
+  }
+
   async function loadBatch() {
     if (loadingPromise) return loadingPromise;
 
     loadingPromise = (async () => {
       try {
         const url = new URL(batchUrl, window.location.origin);
+        if (activeTag) {
+          url.searchParams.set("tags__name", activeTag);
+        }
         if (cursor !== null) {
           url.searchParams.set("cursor", cursor);
         }
@@ -58,6 +78,23 @@
     }
   }
 
+  function renderHashtags(tags) {
+    try {
+      hashtagsContainer.replaceChildren();
+      tags.forEach((tag) => {
+        const link = document.createElement("a");
+        const url = new URL(window.location.href);
+        url.searchParams.set("tag", tag);
+        link.href = url.pathname + url.search;
+        link.textContent = `#${tag}`;
+        link.className = "text-primary-600 hover:underline mr-2";
+        hashtagsContainer.appendChild(link);
+      });
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
   async function show(index) {
     if (index >= pictures.length - 5) {
       loadBatch();
@@ -69,8 +106,13 @@
     current = (index + pictures.length) % pictures.length;
     const picture = pictures[current];
     image.src = picture.url;
-    authorLink.textContent = picture.author.handle;
-    authorLink.href = picture.author.url;
+    authorCrumb.textContent = picture.author.handle;
+    authorCrumb.href = picture.author.change_url;
+    collectionCrumb.textContent = "Collection " + picture.collection.id;
+    collectionCrumb.href = picture.collection.change_url;
+    pictureCrumb.textContent = "Picture " + picture.id;
+    pictureCrumb.href = picture.change_url;
+    renderHashtags(picture.tags);
     image.hidden = false;
     empty.hidden = true;
     preloadNext();

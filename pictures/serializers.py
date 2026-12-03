@@ -15,25 +15,42 @@ class AuthorSerializer(serializers.ModelSerializer):
         read_only_fields = ("status", "source_type")
 
 
+class RandomPictureCollectionSerializer(serializers.ModelSerializer):
+    change_url = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Collection
+        fields = ("id", "change_url")
+
+    def get_change_url(self, obj: Collection):
+        return reverse("admin:pictures_collection_change", args=[obj.pk])
+
+
 class RandomPictureAuthorSerializer(serializers.ModelSerializer):
-    url = serializers.SerializerMethodField()
+    change_url = serializers.SerializerMethodField()
 
     class Meta:
         model = Author
-        fields = ("handle", "url")
+        fields = ("handle", "change_url")
 
-    def get_url(self, obj: Author):
+    def get_change_url(self, obj: Author):
         return reverse("admin:pictures_author_change", args=[obj.pk])
 
 
 class RandomPictureSerializer(serializers.ModelSerializer):
     author = RandomPictureAuthorSerializer(source="collection.author")
+    collection = RandomPictureCollectionSerializer()
     url = serializers.URLField(source="original.url")
+    tags = serializers.SlugRelatedField(many=True, read_only=True, slug_field="name")
+    change_url = serializers.SerializerMethodField()
 
     class Meta:
         model = Picture
-        fields = ("id", "url", "author")
-        read_only_fields = ("id", "url", "author")
+        fields = ("id", "url", "author", "collection", "tags", "change_url")
+        read_only_fields = ("id", "url", "author", "collection", "tags", "change_url")
+
+    def get_change_url(self, obj: Picture):
+        return reverse("admin:pictures_picture_change", args=[obj.pk])
 
 
 class PictureSerializer(serializers.ModelSerializer):

@@ -4,9 +4,24 @@
     <div class="slideshow-container">
         <div class="slideshow-toolbar">
             <div>
-                <h2 class="text-lg font-semibold">Picture Slideshow</h2>
+                <h2 class="slideshow-breadcrumbs">
+                    <span>Slideshow</span>
+                    <span id="active-tag-crumb-container">
+                        <span id="active-tag-crumb">active tag</span>
+                        <a id="clear-tag" href="#" class="text-primary-600">×</a>
+                    </span>
+                    <span>
+                        <a id="author-crumb" href="#" class="text-primary-600"></a>
+                    </span>
+                    <span>
+                        <a id="collection-crumb" href="#" class="text-primary-600"></a>
+                    </span>
+                    <span>
+                        <a id="picture-crumb" href="#" class="text-primary-600"></a>
+                    </span>
+                </h2>
                 <p class="text-sm">
-                    <a id="slide-author" href="#" class="text-primary-600 hover:underline">Loading...</a>
+                    <div id="hashtags" class="text-primary-600">Loading...</div>
                 </p>
             </div>
             <div class="slideshow-controls">

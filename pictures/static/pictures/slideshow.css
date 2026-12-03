@@ -13,6 +13,18 @@
   flex-wrap: wrap;
 }
 
+.slideshow-breadcrumbs {
+  display: flex;
+  gap: 0.5rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.slideshow-breadcrumbs > *:not(:last-child)::after {
+  content: "›";
+  margin-left: 0.5rem;
+}
+
 .slideshow-controls {
   display: flex;
   gap: 0.5rem;
