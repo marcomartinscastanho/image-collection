@@ -1,0 +1,29 @@
+{
+  "name": "image-collection",
+  "version": "1.0.0",
+  "description": "Image collection and organization application built with Django and Django REST Framework. The application provides a structured way to store pictures, organize them into collections, and apply descriptive tags and contextual metadata.",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "private": true,
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc --watch",
+    "check": "tsc --noEmit"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/marcomartinscastanho/image-collection.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/marcomartinscastanho/image-collection/issues"
+  },
+  "homepage": "https://github.com/marcomartinscastanho/image-collection#readme",
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
+}

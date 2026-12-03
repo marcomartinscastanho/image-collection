@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "ES2020",
+    "strict": true,
+    "outDir": "./pictures/static/pictures/dist",
+    "rootDir": "./pictures/frontend",
+    "lib": ["ES2020", "DOM"],
+    "sourceMap": true,
+    "removeComments": true
+  },
+  "include": ["pictures/frontend/**/*.ts"]
+}

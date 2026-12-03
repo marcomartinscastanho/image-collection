@@ -41,9 +41,9 @@
         <p class="slideshow-hint">Keyboard: ← → navigate · Space pause/resume · F fullscreen</p>
     </div>
     {{ batch_url|json_script:"slideshow-batch-url" }}
-    <script defer src="{% static 'pictures/slideshow.js' %}"></script>
+    <script defer src="{% static 'pictures/dist/slideshow.js' %}"></script>
 {% endblock %}
 {% block extrahead %}
     {{ block.super }}
-    <link rel="stylesheet" href="{% static 'pictures/slideshow.css' %}">
+    <link rel="stylesheet" href="{% static 'pictures/css/slideshow.css' %}">
 {% endblock %}

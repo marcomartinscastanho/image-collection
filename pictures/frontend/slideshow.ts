@@ -1,31 +1,65 @@
 (() => {
-  const image = document.getElementById("slideshow-image");
-  const stage = document.getElementById("slideshow-stage");
-  const empty = document.getElementById("slideshow-empty");
-  const authorCrumb = document.getElementById("author-crumb");
-  const activeTagCrumbContainer = document.getElementById("active-tag-crumb-container");
-  const activeTagCrumb = document.getElementById("active-tag-crumb");
-  const clearTag = document.getElementById("clear-tag");
-  const collectionCrumb = document.getElementById("collection-crumb");
-  const pictureCrumb = document.getElementById("picture-crumb");
-  const hashtagsContainer = document.getElementById("hashtags");
+  interface Author {
+    handle: string;
+    change_url: string;
+  }
 
-  const previousButton = document.getElementById("previous");
-  const nextButton = document.getElementById("next");
-  const playButton = document.getElementById("play-pause");
-  const fullscreenButton = document.getElementById("fullscreen");
+  interface Collection {
+    id: number;
+    change_url: string;
+  }
 
-  const batchUrl = JSON.parse(document.getElementById("slideshow-batch-url").textContent);
+  interface Picture {
+    id: number;
+    author: Author;
+    collection: Collection;
+    url: string;
+    change_url: string;
+    tags: string[];
+  }
+
+  interface PictureBatch {
+    results: Picture[];
+    next: string | null;
+    count: number;
+  }
+
+  const getElement = <T extends HTMLElement>(id: string): T => {
+    const element = document.getElementById(id);
+    if (!element) {
+      throw new Error(`Element with id "${id}" not found`);
+    }
+    return element as T;
+  };
+
+  const image = getElement<HTMLImageElement>("slideshow-image");
+  const stage = getElement<HTMLDivElement>("slideshow-stage");
+  const empty = getElement<HTMLDivElement>("slideshow-empty");
+  // breadcrumbs
+  const authorCrumb = getElement<HTMLAnchorElement>("author-crumb");
+  const activeTagCrumbContainer = getElement<HTMLSpanElement>("active-tag-crumb-container");
+  const activeTagCrumb = getElement<HTMLSpanElement>("active-tag-crumb");
+  const clearTag = getElement<HTMLAnchorElement>("clear-tag");
+  const collectionCrumb = getElement<HTMLAnchorElement>("collection-crumb");
+  const pictureCrumb = getElement<HTMLAnchorElement>("picture-crumb");
+  // controls
+  const previousButton = getElement<HTMLButtonElement>("previous");
+  const nextButton = getElement<HTMLButtonElement>("next");
+  const playButton = getElement<HTMLButtonElement>("play-pause");
+  const fullscreenButton = getElement<HTMLButtonElement>("fullscreen");
+  // tags
+  const hashtagsContainer = getElement<HTMLDivElement>("hashtags");
   const params = new URLSearchParams(window.location.search);
   const activeTag = params.get("tag");
+  // batch fetching
+  const slideshowBatchUrlElement = getElement<HTMLScriptElement>("slideshow-batch-url");
+  let batchUrl: string = JSON.parse(slideshowBatchUrlElement.textContent);
+  const INTERVAL = 7500;
 
-  const INTERVAL = 7000;
-
-  let pictures = [];
+  let pictures: Picture[] = [];
   let current = 0;
-  let cursor = null;
-  let timer = null;
-  let loadingPromise = null;
+  let timer: number | undefined;
+  let loadingPromise: Promise<void> | null = null;
   let playing = true;
   let total = 0;
 
@@ -37,28 +71,27 @@
     activeTagCrumbContainer.hidden = true;
   }
 
-  async function loadBatch() {
+  const loadBatch = async (): Promise<void> => {
     if (loadingPromise) return loadingPromise;
 
-    loadingPromise = (async () => {
+    loadingPromise = (async (): Promise<void> => {
       try {
         const url = new URL(batchUrl, window.location.origin);
         if (activeTag) {
-          url.searchParams.set("tags__name", activeTag);
-        }
-        if (cursor !== null) {
-          url.searchParams.set("cursor", cursor);
+          url.searchParams.set("tags", activeTag);
         }
         const response = await fetch(url);
         if (!response.ok) {
           throw new Error("Could not load pictures");
         }
-        const data = await response.json();
+        const data: PictureBatch = await response.json();
         pictures.push(...data.results);
-        cursor = data.next;
+        if (data.next) {
+          batchUrl = data.next;
+        }
         total = data.count;
         preloadNext();
-      } catch (error) {
+      } catch (error: unknown) {
         console.error(error);
         empty.textContent = "Could not load pictures. Please refresh.";
       }
@@ -68,17 +101,17 @@
     } finally {
       loadingPromise = null;
     }
-  }
+  };
 
-  function preloadNext() {
+  const preloadNext = (): void => {
     const next = pictures[current + 1];
     if (next) {
       const preload = new Image();
       preload.src = next.url;
     }
-  }
+  };
 
-  function renderHashtags(tags) {
+  const renderHashtags = (tags: string[]): void => {
     try {
       hashtagsContainer.replaceChildren();
       tags.forEach((tag) => {
@@ -93,9 +126,9 @@
     } catch (error) {
       console.error(error);
     }
-  }
+  };
 
-  async function show(index) {
+  const show = async (index: number): Promise<void> => {
     if (index >= pictures.length - 5) {
       loadBatch();
     }
@@ -116,16 +149,16 @@
     image.hidden = false;
     empty.hidden = true;
     preloadNext();
-  }
+  };
 
-  function resetTimer() {
+  const resetTimer = (): void => {
     if (!playing) return;
 
     clearInterval(timer);
     timer = setInterval(next, INTERVAL);
-  }
+  };
 
-  async function next() {
+  const next = async (): Promise<void> => {
     if (current + 1 >= pictures.length) {
       await loadBatch();
     }
@@ -133,34 +166,34 @@
       show(current + 1);
     }
     resetTimer();
-  }
+  };
 
-  function previous() {
+  const previous = (): void => {
     if (current > 0) {
       show(current - 1);
     }
     resetTimer();
-  }
+  };
 
-  function pause() {
+  const pause = (): void => {
     clearInterval(timer);
-    timer = null;
+    timer = undefined;
     playing = false;
     playButton.textContent = "Play";
-  }
+  };
 
-  function play() {
+  const play = (): void => {
     if (timer) return;
     playing = true;
     playButton.textContent = "Pause";
     timer = setInterval(next, INTERVAL);
-  }
+  };
 
-  function togglePlay() {
+  const togglePlay = (): void => {
     playing ? pause() : play();
-  }
+  };
 
-  async function toggleFullscreen() {
+  const toggleFullscreen = async (): Promise<void> => {
     try {
       if (!document.fullscreenElement) {
         await stage.requestFullscreen();
@@ -170,15 +203,17 @@
     } catch (error) {
       console.error("Fullscreen unavailable:", error);
     }
-  }
+  };
 
   previousButton.addEventListener("click", previous);
   nextButton.addEventListener("click", next);
   playButton.addEventListener("click", togglePlay);
   fullscreenButton.addEventListener("click", toggleFullscreen);
 
-  document.addEventListener("keydown", (event) => {
-    if (event.target.matches("input, textarea, select")) return;
+  document.addEventListener("keydown", (event: KeyboardEvent) => {
+    if (event.target instanceof Element && event.target.matches("input, textarea, select")) {
+      return;
+    }
     switch (event.key) {
       case "ArrowRight":
         next();
@@ -206,13 +241,13 @@
   document.addEventListener("visibilitychange", () => {
     if (document.hidden && playing) {
       clearInterval(timer);
-      timer = null;
+      timer = undefined;
     } else if (!document.hidden && playing) {
       play();
     }
   });
 
-  async function init() {
+  const init = async (): Promise<void> => {
     await loadBatch();
     if (!pictures.length) {
       empty.textContent = "No pictures found.";
@@ -221,6 +256,7 @@
     }
     await show(0);
     play();
-  }
+  };
+
   init();
 })();
