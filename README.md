@@ -48,7 +48,6 @@ docker compose exec web python manage.py createsuperuser
 
 ## TODOs
 
-- show tags on slideshow
 - dashboard for image quality
 - other necessary endpoints
   - endpoint to add a Tag to a picture

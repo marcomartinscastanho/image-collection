@@ -10,6 +10,9 @@ env/
 *.log
 staticfiles/
 
+# Node stuff
+node_modules/
+**/dist/
 
 # pyenv
 .python-version
@@ -19,7 +22,7 @@ staticfiles/
 
 # virtualenv
 .venv
-.vscode
+.vscode 
 
 .DS_Store
 *.sqlite3
