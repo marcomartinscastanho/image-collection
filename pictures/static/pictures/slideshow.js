@@ -79,7 +79,6 @@
   }
 
   function renderHashtags(tags) {
-    console.log("tags", tags.push("butthole")); // XXX: remove
     try {
       hashtagsContainer.replaceChildren();
       tags.forEach((tag) => {
