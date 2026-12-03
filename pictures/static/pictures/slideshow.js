@@ -2,11 +2,13 @@
   const image = document.getElementById("slideshow-image");
   const stage = document.getElementById("slideshow-stage");
   const empty = document.getElementById("slideshow-empty");
-  const authorLink = document.getElementById("slide-author");
-  const hashtagsContainer = document.getElementById("hashtags");
+  const authorCrumb = document.getElementById("author-crumb");
   const activeTagCrumbContainer = document.getElementById("active-tag-crumb-container");
   const activeTagCrumb = document.getElementById("active-tag-crumb");
   const clearTag = document.getElementById("clear-tag");
+  const collectionCrumb = document.getElementById("collection-crumb");
+  const pictureCrumb = document.getElementById("picture-crumb");
+  const hashtagsContainer = document.getElementById("hashtags");
 
   const previousButton = document.getElementById("previous");
   const nextButton = document.getElementById("next");
@@ -105,8 +107,12 @@
     current = (index + pictures.length) % pictures.length;
     const picture = pictures[current];
     image.src = picture.url;
-    authorLink.textContent = picture.author.handle;
-    authorLink.href = picture.author.url;
+    authorCrumb.textContent = picture.author.handle;
+    authorCrumb.href = picture.author.change_url;
+    collectionCrumb.textContent = "Collection " + picture.collection.id;
+    collectionCrumb.href = picture.collection.change_url;
+    pictureCrumb.textContent = "Picture " + picture.id;
+    pictureCrumb.href = picture.change_url;
     renderHashtags(picture.tags);
     image.hidden = false;
     empty.hidden = true;
