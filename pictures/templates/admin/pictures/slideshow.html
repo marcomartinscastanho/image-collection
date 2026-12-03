@@ -4,13 +4,18 @@
     <div class="slideshow-container">
         <div class="slideshow-toolbar">
             <div>
-                <h2 class="slideshow-header">
-                    <span>Picture Slideshow</span>
-                    <span>›</span>
-                    <span><a id="slide-author" href="#" class="text-primary-600 hover:underline">Loading...</a></span>
+                <h2 class="slideshow-breadcrumbs">
+                    <span>Slideshow</span>
+                    <span id="active-tag-crumb-container">
+                        <span id="active-tag-crumb">active tag</span>
+                        <a id="clear-tag" href="#" class="text-primary-600">×</a>
+                    </span>
+                    <span>
+                        <a id="slide-author" href="#" class="text-primary-600">handle</a>
+                    </span>
                 </h2>
                 <p class="text-sm">
-                    <div id="hashtags" href="#" class="text-primary-600 hover:underline">Loading...</div>
+                    <div id="hashtags" class="text-primary-600">Loading...</div>
                 </p>
             </div>
             <div class="slideshow-controls">

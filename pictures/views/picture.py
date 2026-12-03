@@ -1,3 +1,5 @@
+from typing import ClassVar
+
 from django.urls import reverse
 from django.views.generic import TemplateView
 from rest_framework.authentication import SessionAuthentication
@@ -28,3 +30,4 @@ class RandomPicturesListView(ListAPIView):
     serializer_class = RandomPictureSerializer
     authentication_classes = (SessionAuthentication,)
     permission_classes = (IsAuthenticated, DjangoModelPermissions)
+    filterset_fields: ClassVar = {"tags__name": ["exact", "iexact"]}

@@ -4,6 +4,9 @@
   const empty = document.getElementById("slideshow-empty");
   const authorLink = document.getElementById("slide-author");
   const hashtagsContainer = document.getElementById("hashtags");
+  const activeTagCrumbContainer = document.getElementById("active-tag-crumb-container");
+  const activeTagCrumb = document.getElementById("active-tag-crumb");
+  const clearTag = document.getElementById("clear-tag");
 
   const previousButton = document.getElementById("previous");
   const nextButton = document.getElementById("next");
@@ -11,6 +14,8 @@
   const fullscreenButton = document.getElementById("fullscreen");
 
   const batchUrl = JSON.parse(document.getElementById("slideshow-batch-url").textContent);
+  const params = new URLSearchParams(window.location.search);
+  const activeTag = params.get("tag");
 
   const INTERVAL = 7000;
 
@@ -21,12 +26,24 @@
   let loadingPromise = null;
   let playing = true;
   let total = 0;
+
+  if (activeTag) {
+    clearTag.href = window.location.pathname;
+    activeTagCrumb.textContent = activeTag;
+    activeTagCrumbContainer.hidden = false;
+  } else {
+    activeTagCrumbContainer.hidden = true;
+  }
+
   async function loadBatch() {
     if (loadingPromise) return loadingPromise;
 
     loadingPromise = (async () => {
       try {
         const url = new URL(batchUrl, window.location.origin);
+        if (activeTag) {
+          url.searchParams.set("tags__name", activeTag);
+        }
         if (cursor !== null) {
           url.searchParams.set("cursor", cursor);
         }
@@ -60,11 +77,14 @@
   }
 
   function renderHashtags(tags) {
+    console.log("tags", tags.push("butthole")); // XXX: remove
     try {
       hashtagsContainer.replaceChildren();
       tags.forEach((tag) => {
         const link = document.createElement("a");
-        link.href = `/admin/pictures/tag/${tag}/change/`;
+        const url = new URL(window.location.href);
+        url.searchParams.set("tag", tag);
+        link.href = url.pathname + url.search;
         link.textContent = `#${tag}`;
         link.className = "text-primary-600 hover:underline mr-2";
         hashtagsContainer.appendChild(link);
