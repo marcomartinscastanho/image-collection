@@ -1,15 +1,18 @@
 from typing import ClassVar
 
+from django.shortcuts import get_object_or_404
 from django.urls import reverse
 from django.views.generic import TemplateView
+from rest_framework import status
 from rest_framework.authentication import SessionAuthentication
-from rest_framework.generics import ListAPIView, RetrieveAPIView
+from rest_framework.generics import GenericAPIView, ListAPIView, RetrieveAPIView
 from rest_framework.permissions import DjangoModelPermissions, IsAuthenticated
+from rest_framework.response import Response
 from rest_framework_simplejwt.authentication import JWTAuthentication
 from unfold.views import UnfoldModelAdminViewMixin
 
-from pictures.models import Picture
-from pictures.serializers import RandomPictureSerializer
+from pictures.models import Picture, Tag
+from pictures.serializers import AddTagSerializer, RandomPictureSerializer
 
 
 class PictureSlideshowPageView(UnfoldModelAdminViewMixin, TemplateView):  # pragma: no cover
@@ -43,3 +46,17 @@ class GetPictureView(RetrieveAPIView):
     queryset = Picture.objects.select_related("collection__author").prefetch_related("tags")
     serializer_class = RandomPictureSerializer
     permission_classes = (IsAuthenticated,)
+
+
+class AddPictureTagView(GenericAPIView):
+    queryset = Picture.objects.select_related("collection__author").prefetch_related("tags")
+    permission_classes = (IsAuthenticated,)
+    serializer_class = AddTagSerializer
+
+    def post(self, request, pk):
+        serializer = AddTagSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        picture = get_object_or_404(Picture, pk=pk)
+        tag, _ = Tag.objects.get_or_create(name=serializer.validated_data["tag"])
+        picture.tags.add(tag)
+        return Response({"tag": tag.name, "picture_id": picture.pk}, status=status.HTTP_200_OK)

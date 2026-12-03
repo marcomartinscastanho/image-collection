@@ -95,3 +95,8 @@ class CollectionSerializer(serializers.ModelSerializer):
             collection = Collection.objects.create(author=author, **validated_data)
             transaction.on_commit(lambda: create_image_fetching_tasks(collection.pk, pictures_data))
         return collection
+
+
+class AddTagSerializer(serializers.Serializer):
+    picture_id = serializers.IntegerField(read_only=True)
+    tag = serializers.CharField(max_length=100)
