@@ -15,7 +15,7 @@ from pictures.models import Picture, Tag
 from pictures.serializers import AddTagSerializer, RandomPictureSerializer
 
 
-class PictureSlideshowPageView(UnfoldModelAdminViewMixin, TemplateView):  # pragma: no cover
+class PictureSlideshowAdminView(UnfoldModelAdminViewMixin, TemplateView):  # pragma: no cover
     title = "Picture Slideshow"
     permission_required = ("pictures.view_picture",)
     template_name = "admin/pictures/slideshow.html"
@@ -32,7 +32,7 @@ class PictureSlideshowPageView(UnfoldModelAdminViewMixin, TemplateView):  # prag
         return context
 
 
-class RandomPicturesListView(ListAPIView):
+class RandomPicturesAdminView(ListAPIView):
     queryset = Picture.objects.select_related("collection__author").prefetch_related("tags").order_by("?")
     serializer_class = RandomPictureSerializer
     authentication_classes = (SessionAuthentication,)
@@ -40,18 +40,18 @@ class RandomPicturesListView(ListAPIView):
     filterset_fields: ClassVar = {"tags__name": ["exact", "iexact"]}
 
 
-class RandomPicturesAPIView(RandomPicturesListView):
+class RandomPicturesAPIView(RandomPicturesAdminView):
     authentication_classes = (JWTAuthentication,)
     permission_classes = (IsAuthenticated,)
 
 
-class GetPictureView(RetrieveAPIView):
+class GetPictureAPIView(RetrieveAPIView):
     queryset = Picture.objects.select_related("collection__author").prefetch_related("tags")
     serializer_class = RandomPictureSerializer
     permission_classes = (IsAuthenticated,)
 
 
-class AddPictureTagView(GenericAPIView):
+class AddPictureTagAdminView(GenericAPIView):
     queryset = Picture.objects.select_related("collection__author").prefetch_related("tags")
     authentication_classes = (SessionAuthentication,)
     permission_classes = (IsAuthenticated, DjangoModelPermissions)
@@ -66,6 +66,6 @@ class AddPictureTagView(GenericAPIView):
         return Response({"tag": tag.name, "picture_id": picture.pk}, status=status.HTTP_200_OK)
 
 
-class AddPictureTagAPIView(AddPictureTagView):
+class AddPictureTagAPIView(AddPictureTagAdminView):
     authentication_classes = (JWTAuthentication,)
     permission_classes = (IsAuthenticated,)
