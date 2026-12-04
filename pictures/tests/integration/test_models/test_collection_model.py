@@ -9,7 +9,7 @@ from pictures.models import Author, Collection, Picture
 @pytest.mark.django_db
 def test_collection_str(collection_factory) -> None:
     collection: Collection = collection_factory(source="https://example.com/collection/123")
-    assert str(collection) == "Collection #collection_0"
+    assert str(collection) == f"Collection #{collection.pk}"
 
 
 @pytest.mark.django_db
