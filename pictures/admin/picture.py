@@ -8,7 +8,7 @@ from unfold.admin import ModelAdmin
 from pictures.filters import HasImageFilter
 from pictures.models import Picture
 from pictures.tasks import analyze_picture_quality_task
-from pictures.views.picture import PictureSlideshowPageView, RandomPicturesListView
+from pictures.views.picture import AddPictureTagAdminView, PictureSlideshowAdminView, RandomPicturesAdminView
 
 
 @admin.register(Picture)
@@ -115,10 +115,12 @@ class PictureAdmin(ModelAdmin):
 
     def get_urls(self):
         opts = Picture._meta
-        slideshow_view = self.admin_site.admin_view(PictureSlideshowPageView.as_view(model_admin=self))
-        batch_view = self.admin_site.admin_view(RandomPicturesListView.as_view())
+        slideshow_view = self.admin_site.admin_view(PictureSlideshowAdminView.as_view(model_admin=self))
+        batch_view = self.admin_site.admin_view(RandomPicturesAdminView.as_view())
+        add_tag_view = self.admin_site.admin_view(AddPictureTagAdminView.as_view())
         custom_urls = [
             path("slideshow/", slideshow_view, name=f"{opts.app_label}_{opts.model_name}_slideshow"),
             path("slideshow/batch/", batch_view, name=f"{opts.app_label}_{opts.model_name}_slideshow_batch"),
+            path("<int:pk>/tags/", add_tag_view, name=f"{opts.app_label}_{opts.model_name}_add_tag"),
         ]
         return custom_urls + super().get_urls()

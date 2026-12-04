@@ -15,27 +15,28 @@ class CollectionInline(TabularInline):
     extra = 0
     can_delete = False
     ordering_field = None
-    exclude = ("source", "detail")
+    fields = ("pictures", "published_at")
     readonly_fields = ("pictures", "published_at")
     show_change_link = True
 
-    def pictures(self, obj: Collection):
+    def pictures(self, obj: Collection) -> str:
         if not obj:
             return "-"
 
         return format_html(
-            '<div class="flex flex-row gap-2">{}</div>',
+            '<div class="flex flex-row gap-1 rounded overflow-hidden">{}</div>',
             format_html_join(
                 "",
-                '<a href="{}" target="_blank"><img src="{}" style="max-height:300px; max-width:300px;" /></a>',
-                ((picture.original.url, picture.thumbnail.url) for picture in obj.pictures.all()),
+                '<a href="{}" target="_blank"><img src="{}" style="max-height:300px; max-width:300px;"/></a>',
+                (
+                    (picture.original.url, picture.thumbnail.url)
+                    for picture in obj.pictures.all()
+                    if picture.original and picture.thumbnail
+                ),
             ),
         )
 
     def has_add_permission(self, request, obj=None):
-        return False
-
-    def has_change_permission(self, request, obj=None):
         return False
 
 

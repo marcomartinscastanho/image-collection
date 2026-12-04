@@ -10,6 +10,7 @@ class Tag(models.Model):
 
     class Meta:
         constraints = (models.UniqueConstraint(Lower("name"), name="tag_name_ci_unique"),)
+        ordering = ("name",)
 
     def __str__(self):
         return self.name
@@ -62,7 +63,7 @@ class Collection(models.Model):
         ordering = ("-published_at",)
 
     def __str__(self):
-        return self.source
+        return f"Collection #{self.pk}"
 
 
 def thumbnail_path(instance: "Picture", filename: str):
@@ -117,6 +118,8 @@ class Picture(models.Model):
     def populate_hashes(self):
         from pictures.utils import calculate_hash, calculate_phash
 
+        if not self.original:
+            return
         try:
             self.sha256 = calculate_hash(self.original)
             self.phash = calculate_phash(self.original)

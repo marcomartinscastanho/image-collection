@@ -72,13 +72,26 @@ def test_picture_does_not_recalculate_existing_hashes(picture_factory, mocker: M
 
 
 @pytest.mark.django_db
-def test_populate_hashes_sets_hash_values(picture_factory, mocker: MockerFixture) -> None:
-    mocker.patch("pictures.utils.calculate_hash", return_value="a" * 64)
-    mocker.patch("pictures.utils.calculate_phash", return_value="b" * 16)
-    picture: Picture = picture_factory(sha256=None, phash=None)
-    picture.populate_hashes()
-    assert picture.sha256 == "a" * 64
-    assert picture.phash == "b" * 16
+class TestPicturePopulateHashes:
+    def test_does_nothing_when_original_is_missing(self, picture_factory, mocker: MockerFixture):
+        picture: Picture = picture_factory(original=None, sha256=None, phash=None)
+        calculate_hash = mocker.patch("pictures.utils.calculate_hash")
+        calculate_phash = mocker.patch("pictures.utils.calculate_phash")
+        picture.populate_hashes()
+        calculate_hash.assert_not_called()
+        calculate_phash.assert_not_called()
+        assert picture.sha256 is None
+        assert picture.phash is None
+
+    def test_populates_both_hashes(self, picture_factory, mocker: MockerFixture):
+        picture: Picture = picture_factory(original="pictures/originals/test.jpg", sha256=None, phash=None)
+        calculate_hash = mocker.patch("pictures.utils.calculate_hash", return_value="a" * 64)
+        calculate_phash = mocker.patch("pictures.utils.calculate_phash", return_value="b" * 16)
+        picture.populate_hashes()
+        calculate_hash.assert_called_once_with(picture.original)
+        calculate_phash.assert_called_once_with(picture.original)
+        assert picture.sha256 == "a" * 64
+        assert picture.phash == "b" * 16
 
 
 @pytest.mark.django_db
