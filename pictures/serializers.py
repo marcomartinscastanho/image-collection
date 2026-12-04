@@ -7,6 +7,7 @@ from rest_framework import serializers
 from pictures.models import Author, Collection, Picture
 from pictures.services.image_import import create_image_fetching_tasks
 from pictures.services.tag_recommendation import recommend_tags
+from pictures.validators import HashtagValidator
 
 
 class AuthorSerializer(serializers.ModelSerializer):
@@ -99,4 +100,4 @@ class CollectionSerializer(serializers.ModelSerializer):
 
 class AddTagSerializer(serializers.Serializer):
     picture_id = serializers.IntegerField(read_only=True)
-    tag = serializers.CharField(max_length=100)
+    tag = serializers.CharField(max_length=100, validators=[HashtagValidator])
