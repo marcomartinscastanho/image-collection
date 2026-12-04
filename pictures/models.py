@@ -118,6 +118,8 @@ class Picture(models.Model):
     def populate_hashes(self):
         from pictures.utils import calculate_hash, calculate_phash
 
+        if not self.original:
+            return
         try:
             self.sha256 = calculate_hash(self.original)
             self.phash = calculate_phash(self.original)
